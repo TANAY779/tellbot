@@ -1,0 +1,110 @@
+# Scripted LLM for development and the Phase 1 exit criteria: no network, no quota,
+# the same answer every time. Select it with llm_mode:=mock (the default).
+#
+# Keys are commands, normalized: lower case, punctuation removed, spaces collapsed
+# ("Go to the kitchen!" -> "go to the kitchen"). Each command lists its turns, one per
+# LLM call. A turn either requests tool calls, or replies with text and ends the command.
+#
+# In a reply, {status}, {reason_code} and {message} are filled in from the LAST tool
+# result, and `reply_if_failed` replaces `reply` when that result was not SUCCEEDED, so
+# the mock never claims a success that did not happen.
+#
+# `arguments_raw` sends the arguments string verbatim, to test malformed JSON.
+commands:
+  # Exit criterion 3: 2 LLM calls, 1 skill call.
+  go to the kitchen:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: kitchen}}
+    - reply: I'm in the kitchen now.
+      reply_if_failed: "I couldn't get to the kitchen: {message}"
+
+  head to the break room please:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: break room}}
+    - reply: I'm in the break room now.
+      reply_if_failed: "I couldn't get to the break room: {message}"
+
+  go to the office:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: office}}
+    - reply: I'm at the office now.
+      reply_if_failed: "I couldn't get to the office: {message}"
+
+  go to the dock:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: dock}}
+    - reply: I'm at the dock now.
+      reply_if_failed: "I couldn't get to the dock: {message}"
+
+  # The validator, not the LLM, decides that "moon" is not a place.
+  go to the moon:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: moon}}
+    - reply: Done.
+      reply_if_failed: "I can't go to the moon. {message}"
+
+  go to storage:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: storage}}
+    - reply: Done.
+      reply_if_failed: "{message} Which one do you mean?"
+
+  where are you:
+    - tool_calls:
+        - {name: get_robot_state, arguments: {}}
+    - reply: "{message}"
+
+  which places can you go to:
+    - tool_calls:
+        - {name: list_places, arguments: {}}
+    - reply: "{message}"
+
+  hi:
+    - reply: Hello! Tell me where to go, for example "go to the kitchen".
+
+  # Two calls in one reply, executed in order: the second is SKIPPED because the first
+  # is refused.
+  go to the moon and then the kitchen:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: moon}}
+        - {name: navigate_to, arguments: {place: kitchen}}
+    - reply: Done.
+      reply_if_failed: "I stopped: {message}"
+
+  # "Bad LLM" scripts: unsafe or broken calls the validator must refuse.
+  bad unknown skill:
+    - tool_calls:
+        - {name: fly, arguments: {height_m: 3}}
+    - reply: Done.
+      reply_if_failed: "Refused ({reason_code}): {message}"
+
+  bad hidden place:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: dock_staging}}
+    - reply: Done.
+      reply_if_failed: "Refused ({reason_code}): {message}"
+
+  bad extra argument:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: kitchen, speed_mps: 5.0}}
+    - reply: Done.
+      reply_if_failed: "Refused ({reason_code}): {message}"
+
+  bad json:
+    - tool_calls:
+        - {name: navigate_to, arguments_raw: '{"place": kitch'}
+    - reply: Done.
+      reply_if_failed: "Refused ({reason_code}): {message}"
+
+  # Guard: the same call 3 times ends the command with LOOP_DETECTED.
+  bad loop:
+    - tool_calls:
+        - {name: get_robot_state, arguments: {}}
+    - tool_calls:
+        - {name: get_robot_state, arguments: {}}
+    - tool_calls:
+        - {name: get_robot_state, arguments: {}}
+    - reply: never reached
+
+fallback:
+  reply: "Mock LLM: I have no script for that command. Scripted commands: {commands}."
