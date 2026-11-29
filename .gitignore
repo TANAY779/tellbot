@@ -1,21 +1,10 @@
-# colcon
-build/
-install/
-log/
+# colcon workspace: track only src/ (and this file). Everything else stays local.
+/*
+!/src/
+!/.gitignore
 
-# secrets and local config
+# never commit, even inside src/
 .env
 .env.*
-!.env.example
-.claude/
-
-# editor / python
-.vscode/
 __pycache__/
 *.pyc
-.pytest_cache/
-
-# run outputs
-traces/
-*.db3
-*.mcap
