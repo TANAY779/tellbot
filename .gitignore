@@ -1,0 +1,21 @@
+# colcon
+build/
+install/
+log/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# editor / python
+.vscode/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# run outputs
+traces/
+*.db3
+*.mcap
