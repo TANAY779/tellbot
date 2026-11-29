@@ -106,5 +106,26 @@ commands:
         - {name: get_robot_state, arguments: {}}
     - reply: never reached
 
+  # Guard: 3 refused calls in one command end it with REFUSAL_LOOP.
+  bad refusals:
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: moon}}
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: mars}}
+    - tool_calls:
+        - {name: navigate_to, arguments: {place: storage}}
+    - reply: never reached
+
+  # Guard: more than agent.max_invalid_tool_calls (2) malformed calls end it with
+  # INVALID_TOOL_CALLS.
+  bad invalid json:
+    - tool_calls:
+        - {name: navigate_to, arguments_raw: '{"place": '}
+    - tool_calls:
+        - {name: navigate_to, arguments_raw: 'kitchen'}
+    - tool_calls:
+        - {name: list_places, arguments_raw: '{'}
+    - reply: never reached
+
 fallback:
   reply: "Mock LLM: I have no script for that command. Scripted commands: {commands}."

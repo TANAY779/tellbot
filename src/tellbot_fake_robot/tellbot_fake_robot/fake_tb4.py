@@ -78,7 +78,8 @@ def normalize_angle(angle: float) -> float:
 
 
 def yaw_to_quaternion(yaw: float) -> Quaternion:
-    # A rotation by `yaw` about the z axis. tf_transformations is not installed on Jazzy.
+    # A rotation by `yaw` about the z axis, written out to show what it is:
+    # tf_transformations.quaternion_from_euler(0, 0, yaw) gives the same numbers.
     return Quaternion(x=0.0, y=0.0, z=math.sin(yaw / 2.0), w=math.cos(yaw / 2.0))
 
 

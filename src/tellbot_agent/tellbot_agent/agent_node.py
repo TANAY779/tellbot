@@ -70,7 +70,7 @@ SKILL_STATUS = {ExecuteSkill.Result.SUCCEEDED: 'SUCCEEDED', ExecuteSkill.Result.
 POLL_S = 0.05            # how often a waiting command thread re-checks cancel and deadlines
 MAX_SESSIONS = 100       # session histories kept in memory (oldest dropped first)
 # A session id becomes a folder name under runs/, and any DDS client can send one.
-SESSION_ID = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
+SESSION_ID = re.compile(r'[A-Za-z0-9_-]{1,64}')
 
 
 def resolve_path(spec: str) -> str:
@@ -346,7 +346,7 @@ class LlmAgent(Node):
     def _run(self, command: _Command) -> ExecuteCommand.Result:
         request = command.goal_handle.request
         started = time.monotonic()
-        if request.session_id and not SESSION_ID.match(request.session_id):
+        if request.session_id and not SESSION_ID.fullmatch(request.session_id):
             # Checked before it is used as a folder name for the trace.
             self.get_logger().warning(f'rejected session id {request.session_id!r}')
             return ExecuteCommand.Result(
