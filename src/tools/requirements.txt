@@ -1,0 +1,7 @@
+# pip --user installs used by tellbot (already in ~/.local). Install with:
+#   pip install --user -r src/tools/requirements.txt
+# Not rosdep keys: apt's python3-pydantic is v1, we need v2.
+# python-dotenv comes from apt (python3-dotenv), declared later in package.xml.
+openai==2.51.0
+pydantic==2.13.4
+httpx==0.28.1
