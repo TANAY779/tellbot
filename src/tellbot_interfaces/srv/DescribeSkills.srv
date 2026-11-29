@@ -1,0 +1,8 @@
+# What skill_server offers (served at /skill_server/describe_skills).
+# llm_agent turns skills_json into LLM tools and places_json into the system prompt.
+# Places carry ids, aliases and descriptions only, never coordinates.
+---
+string skills_json         # JSON array of {name, kind, description, parameters (JSON Schema)}
+string places_json         # JSON array of visible places {id, aliases, description}
+string[] place_ids         # visible place ids, for quick inspection from the CLI
+string rules_summary       # plain-text summary of the checks the validator enforces

@@ -1,0 +1,34 @@
+# One operator command for the LLM agent (served by llm_agent at /llm_agent/execute_command).
+# The agent asks the LLM which skills to call, runs them through skill_server, and replies.
+
+# Goal
+string text                # operator command, untrusted input
+string session_id          # empty = start a new session
+bool dry_run               # plan and validate, do not move (not supported in Phase 1: FAILED)
+---
+# Result
+uint8 SUCCEEDED=0
+uint8 REFUSED=1
+uint8 NEEDS_CLARIFICATION=2
+uint8 NEEDS_CONFIRMATION=3
+uint8 FAILED=4
+uint8 CANCELED=5
+uint8 outcome
+string reply               # text for the operator
+string question            # set when outcome is NEEDS_CLARIFICATION or NEEDS_CONFIRMATION
+string[] options
+string session_id
+string trace_id            # key into runs/<date>/<session_id>/<trace_id>.jsonl
+uint32 llm_calls
+uint32 skill_calls
+uint32 prompt_tokens
+uint32 completion_tokens
+float32 llm_time_s
+float32 total_time_s
+float32 cost_usd
+---
+# Feedback
+string stage               # THINKING | EXECUTING | REPLANNING
+string message
+string skill
+uint32 step
