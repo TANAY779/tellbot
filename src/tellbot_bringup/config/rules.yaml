@@ -1,0 +1,21 @@
+# Validator rules (plan section 5.7). skill_server loads and checks this file at start-up,
+# so a typo or a missing key stops it with a clear error.
+#
+# Phase 1 enforces none of these numbers yet: its only skills are named-place navigation
+# and two reads. The validator's Phase 1 checks are fixed in code (known skill, valid
+# arguments, known and unambiguous place, one motion at a time). Phase 2 adds the checks
+# below, and fills the tool-schema bounds (minimum/maximum) from them so the LLM sees
+# exactly the limits the validator enforces.
+limits:
+  max_linear_speed: 0.20          # m/s, move_forward (Phase 2)
+  max_angular_speed: 1.0          # rad/s
+  max_move_distance: 2.0          # m per move_forward call (Phase 2)
+  max_open_loop_per_command: 3.0  # m of move_forward per command (Phase 2)
+  max_rotate_deg: 360             # per rotate call (Phase 2)
+  max_wait_s: 300                 # wait skill (Phase 4)
+battery:
+  min_to_start: 0.15              # refuse motion below this, except going to the dock (Phase 2)
+  warn_below: 0.30
+geofence:
+  use_map_bounds: true            # end points must stay inside the map (Phase 2)
+  margin_m: 0.3

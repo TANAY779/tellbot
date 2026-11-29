@@ -1,0 +1,34 @@
+# LLM providers and the model chain (plan section 5.8).
+#
+# No API key is ever written here. Each provider names the environment variable that
+# holds its key (api_key_env). llm_agent reads it from the shell, or from the env_file
+# launch argument (default ~/tellbot/.env); a variable already in the shell wins.
+#
+# Model IDs change: re-run `python3 src/tools/llm_smoke.py` at the start of each phase.
+providers:
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    rpm: 20       # free-model limits, used for pacing from Phase 2
+    rpd: 50
+
+# Tried in order by the Phase 2 fallback client. Phase 1 (llm_mode:=live) uses only the
+# first entry.
+chain:
+  - gemini/gemini-3.5-flash-lite          # verified 2026-11-29 (Phase 0 smoke test)
+  - openrouter/nvidia/nemotron-3.5-lightning:free
+  - openrouter/google/gemma-4-31b-it:free
+
+# USD per million tokens, per model: {model: {input: x, output: y}}. Free tiers cost $0,
+# so this stays empty until a paid model is used.
+prices_usd_per_mtok: {}
+
+# Every request: temperature 0 is the most repeatable (not perfectly), max_tokens caps
+# the reply, timeout_s is the wall-clock limit per HTTP request.
+defaults:
+  temperature: 0.0
+  max_tokens: 512
+  timeout_s: 30

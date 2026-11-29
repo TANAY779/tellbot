@@ -1,0 +1,63 @@
+# World model for the TurtleBot 4 depot (plan section 5.7).
+#
+# Coordinates are in the `map` frame of TB4's own depot map
+# (turtlebot4_navigation/maps/depot.yaml: 0.04 m/px, origin (-15.1, -7.74)),
+# NOT nav2_bringup's depot map, which has a different origin.
+# REP-103: x forward/east, y left/north, yaw counter-clockwise from +x, in degrees here.
+#
+# Every place was picked from free cells by printing the map in the terminal, and is
+# checked again when skill_server starts: it must lie on a free pixel, inside the map,
+# at least `place_clearance_m` from any occupied or unknown pixel, and outside every
+# no-go zone. A bad place stops skill_server with an error that names it.
+#
+# The LLM only ever sees ids, aliases and descriptions, never coordinates.
+frame_id: map
+map_yaml: turtlebot4_navigation/maps/depot.yaml   # <package>/<path>, or an absolute path
+place_clearance_m: 0.3
+
+places:
+  - id: dock
+    aliases: [charger, charging dock, charging station, home]
+    pose: {x: -1.0, y: 0.0, yaw_deg: 0}
+    description: Open floor about 1 m in front of the charging dock, facing it.
+  - id: kitchen
+    aliases: [break room, canteen]
+    pose: {x: -8.0, y: 5.5, yaw_deg: 90}
+    description: Staff break room in the north-west corner.
+  - id: office
+    aliases: [front office]
+    pose: {x: -10.0, y: -3.0, yaw_deg: -90}
+    description: Shift supervisor's office in the south-west.
+  - id: workshop
+    aliases: [maintenance shop, repair shop]
+    pose: {x: 4.0, y: 6.2, yaw_deg: 90}
+    description: Maintenance workshop along the north wall.
+  - id: loading_bay
+    aliases: [loading dock, bay]       # deliberate near-clash with "dock"
+    pose: {x: 13.5, y: -2.0, yaw_deg: 0}
+    description: Truck loading bay at the east wall.
+  - id: storage_a
+    aliases: [storage A, storage]      # "storage" is deliberately ambiguous
+    pose: {x: 3.0, y: -0.8, yaw_deg: -90}
+    description: Front of shelf row A, west end of the racks.
+  - id: storage_b
+    aliases: [storage B, storage]
+    pose: {x: 8.0, y: -0.8, yaw_deg: -90}
+    description: Front of shelf row B, middle of the racks.
+  - id: dock_staging
+    hidden: true                       # never offered to the LLM; used by the dock skill (Phase 2)
+    pose: {x: -0.5, y: 0.0, yaw_deg: 0}
+    description: Pre-dock pose 0.66 m from the dock, facing it.
+
+# The dock itself (Create 3 charging station), as spawned in the TB4 Gazebo world:
+# 0.157 m ahead of the robot's spawn pose, facing the robot.
+dock:
+  pose: {x: 0.157, y: 0.0, yaw_deg: 180}
+  staging_place: dock_staging
+
+zones:
+  # Places must lie outside no-go zones (checked at load time). Refusing navigate_to
+  # into a zone (NO_GO_ZONE) and path checks arrive in Phase 2.
+  - id: forklift_lane
+    type: no_go
+    polygon: [[-14.5, -7.2], [-2.0, -7.2], [-2.0, -5.2], [-14.5, -5.2]]

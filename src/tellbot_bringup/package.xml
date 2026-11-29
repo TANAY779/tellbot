@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tellbot_bringup</name>
+  <version>0.1.0</version>
+  <description>
+    Launch files and configuration for tellbot: bringup.launch.py (backend, llm_mode),
+    the depot world model, validator rules, LLM providers and node parameters.
+  </description>
+  <maintainer email="tanay@example.com">Tanay Baisware</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>tellbot_fake_robot</exec_depend>
+  <exec_depend>tellbot_skills</exec_depend>
+  <exec_depend>tellbot_agent</exec_depend>
+  <exec_depend>turtlebot4_navigation</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

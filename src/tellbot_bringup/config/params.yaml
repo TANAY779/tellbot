@@ -1,0 +1,35 @@
+# Node parameters for bringup.launch.py. Values that follow launch arguments
+# (llm.mode, env_file) and the config file paths are set in the launch file.
+# Every parameter is declared read-only with a range in its node, so a bad value stops
+# the node at start-up. Doubles need a decimal point (90.0, not 90): ROS 2 rejects an
+# integer for a parameter declared as a double.
+fake_tb4:
+  ros__parameters:
+    map_yaml: turtlebot4_navigation/maps/depot.yaml
+    initial_pose.x: 0.0            # TB4 Gazebo spawn pose
+    initial_pose.y: 0.0
+    initial_pose.yaw: 0.0
+    start_docked: false            # Phase 1 has no undock skill; Phase 2 flips this to true
+    max_linear_speed: 0.26         # TB4 velocity-smoother caps
+    max_angular_speed: 1.0
+    robot_radius: 0.175
+    battery.start: 0.9             # static in Phase 1
+    update_rate_hz: 20.0
+
+skill_server:
+  ros__parameters:
+    nav.server_wait_s: 2.0
+    nav.timeout_min_s: 60.0
+    nav.timeout_factor: 3.0
+    nav.nominal_speed_mps: 0.26
+
+llm_agent:
+  ros__parameters:
+    llm.mock_script: tellbot_agent/mock/phase1.yaml
+    llm.prompt_template: tellbot_agent/prompts/system.md.j2
+    trace.dir: ~/tellbot/runs
+    agent.max_steps: 8
+    agent.max_invalid_tool_calls: 2
+    agent.llm_budget_s: 90.0
+    agent.command_timeout_s: 600.0
+    agent.history_turns: 6
