@@ -7,7 +7,7 @@ log/
 .env
 .env.*
 !.env.example
-.claude/settings.local.json
+.claude/
 
 # editor / python
 .vscode/
