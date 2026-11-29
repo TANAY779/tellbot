@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tellbot_skills</name>
+  <version>0.1.0</version>
+  <description>
+    skill_server: the only node that can move the robot. Skill registry (Pydantic models),
+    world model and grounder, validator, and the Nav2 action client.
+  </description>
+  <maintainer email="tanay@example.com">Tanay Baisware</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <!-- The Python module `tf2_ros` ships in tf2_ros_py; the tf2_ros package is the C++ library. -->
+  <exec_depend>tf2_ros_py</exec_depend>
+  <exec_depend>tellbot_interfaces</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- Provides maps/depot.yaml, referenced by the world file. -->
+  <exec_depend>turtlebot4_navigation</exec_depend>
+  <!-- pydantic v2 is a pip user install (src/tools/requirements.txt), deliberately not a
+       rosdep key: apt's python3-pydantic is v1. -->
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
